@@ -28,6 +28,7 @@ import edu.csus.ecs.pc2.core.model.ClientId;
 import edu.csus.ecs.pc2.core.model.ClientType;
 import edu.csus.ecs.pc2.core.model.ClientType.Type;
 import edu.csus.ecs.pc2.core.model.ContestTime;
+import edu.csus.ecs.pc2.core.model.FinalizeData;
 import edu.csus.ecs.pc2.core.model.Group;
 import edu.csus.ecs.pc2.core.model.IInternalContest;
 import edu.csus.ecs.pc2.core.model.InternalContest;
@@ -1760,6 +1761,78 @@ public class DefaultScoringAlgorithmTest extends AbstractTestCase {
         idx++;
         assertEquals("Standings row "+rankIndex+" penalty points incorrect ", expectedRow[idx], standingsRow[idx]);
 //        assertTrue ("Standings row "+rankIndex+" points wrong expected "+expectedRow[idx]+" found "+standingsRow[idx], standingsRow[idx].equals(expectedRow[idx]));
+    }
+
+    public void testStandingsHeaderTimeAndFreezeAttributes() throws Exception {
+        InternalContest contest = new InternalContest();
+        initData(contest, 1, 2);
+        contest.getContestInformation().setFreezeTime("1:00:00");
+
+        // 1. Running contest before freeze (3 hours elapsed, 2 hours remaining > 1 hour freeze)
+        ContestTime contestTime = new ContestTime(1);
+        contestTime.setContestLengthSecs(5 * 3600);
+        contestTime.setElapsedSecs(3 * 3600);
+        contestTime.startContestClock();
+        contest.updateContestTime(contestTime);
+
+        NamedNodeMap attrs = getStandingsHeaderAttributes(contest, true);
+        assertEquals(contestTime.getElapsedTimeStr(), attrs.getNamedItem("elapsedTime").getNodeValue());
+        assertEquals(String.valueOf(contestTime.getElapsedSecs()), attrs.getNamedItem("elapsedSecs").getNodeValue());
+        assertEquals(contestTime.getRemainingTimeStr(), attrs.getNamedItem("remainingTime").getNodeValue());
+        assertEquals(String.valueOf(contestTime.getRemainingSecs()), attrs.getNamedItem("remainingSecs").getNodeValue());
+        assertEquals("true", attrs.getNamedItem("isRunning").getNodeValue());
+        assertEquals("false", attrs.getNamedItem("isStopped").getNodeValue());
+        assertEquals("false", attrs.getNamedItem("isFrozen").getNodeValue());
+
+        // 2. Stopped contest at freeze boundary (4 hours elapsed, 1 hour remaining <= 1 hour freeze)
+        contestTime.stopContestClock();
+        contestTime.setElapsedSecs(4 * 3600);
+        contest.updateContestTime(contestTime);
+
+        attrs = getStandingsHeaderAttributes(contest, true);
+        assertEquals(contestTime.getElapsedTimeStr(), attrs.getNamedItem("elapsedTime").getNodeValue());
+        assertEquals("14400", attrs.getNamedItem("elapsedSecs").getNodeValue());
+        assertEquals(contestTime.getRemainingTimeStr(), attrs.getNamedItem("remainingTime").getNodeValue());
+        assertEquals("3600", attrs.getNamedItem("remainingSecs").getNodeValue());
+        assertEquals("false", attrs.getNamedItem("isRunning").getNodeValue());
+        assertEquals("true", attrs.getNamedItem("isStopped").getNodeValue());
+        assertEquals("true", attrs.getNamedItem("isFrozen").getNodeValue());
+
+        // 3. Unfrozen and certified scoreboard
+        FinalizeData finalizeData = new FinalizeData();
+        finalizeData.setCertified(true);
+        contest.setFinalizeData(finalizeData);
+        contest.getContestInformation().setThawed(true);
+
+        attrs = getStandingsHeaderAttributes(contest, true);
+        assertEquals("false", attrs.getNamedItem("isFrozen").getNodeValue());
+
+        // 4. Null contestTime handled safely
+        InternalContest nullTimeContest = new InternalContest();
+        initData(nullTimeContest, 1, 2);
+        assertNull(nullTimeContest.getContestTime());
+
+        attrs = getStandingsHeaderAttributes(nullTimeContest, false);
+        assertEquals("5:00:00", attrs.getNamedItem("elapsedTime").getNodeValue());
+        assertEquals("18000", attrs.getNamedItem("elapsedSecs").getNodeValue());
+        assertEquals("0:00:00", attrs.getNamedItem("remainingTime").getNodeValue());
+        assertEquals("0", attrs.getNamedItem("remainingSecs").getNodeValue());
+        assertEquals("false", attrs.getNamedItem("isRunning").getNodeValue());
+        assertEquals("true", attrs.getNamedItem("isStopped").getNodeValue());
+        assertEquals("false", attrs.getNamedItem("isFrozen").getNodeValue());
+    }
+
+    private NamedNodeMap getStandingsHeaderAttributes(IInternalContest contest, boolean obeyFreeze) throws Exception {
+        DefaultScoringAlgorithm scoringAlgorithm = new DefaultScoringAlgorithm();
+        scoringAlgorithm.setObeyFreeze(obeyFreeze);
+        String xmlString = scoringAlgorithm.getStandings(contest, new Properties(), log);
+
+        DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
+        DocumentBuilder documentBuilder = documentBuilderFactory.newDocumentBuilder();
+        Document document = documentBuilder.parse(new InputSource(new StringReader(xmlString)));
+        NodeList headers = document.getElementsByTagName("standingsHeader");
+        assertEquals("Expected one standingsHeader element", 1, headers.getLength());
+        return headers.item(0).getAttributes();
     }
 
     @Override
