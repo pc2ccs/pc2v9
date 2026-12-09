@@ -1269,8 +1269,9 @@ public class DefaultScoringAlgorithm implements IScoringAlgorithm {
         // bug 1540
         String value = "Live (unfrozen) scoreboard";
         ContestTime contestTime = contest.getContestTime();
+        boolean isFrozen = false;
         if (obeyFreeze) {
-            if (contestInformation.isUnfrozen() && contest.getFinalizeData().isCertified()) {
+            if (contestInformation.isUnfrozen() && contest.getFinalizeData() != null && contest.getFinalizeData().isCertified()) {
                 value = "Final Scoreboard";
             } else {
                 String freezeTime = contestInformation.getFreezeTime();
@@ -1287,8 +1288,11 @@ public class DefaultScoringAlgorithm implements IScoringAlgorithm {
                 } else {
                     if (freezeSeconds == 0) {
                         value = ""; // no freeze
-                    } else {
+                    } else if (contestTime != null) {
                         long remaingTime = contestTime.getRemainingSecs();
+                        if (remaingTime <= freezeSeconds) {
+                            isFrozen = true;
+                        }
                         if (remaingTime < freezeSeconds) {
                             // during frozen
                             value = "Scoreboard was frozen with " + prettyFreezeTime(freezeTime) + " remaining in the contest; all submissions after that are shown as 'Pending'";
@@ -1301,13 +1305,26 @@ public class DefaultScoringAlgorithm implements IScoringAlgorithm {
             }
         }
         memento.putString("scoreboardMessage", value);
-        if(contestTime != null) {
+        memento.putString("isFrozen", String.valueOf(isFrozen));
+        if (contestTime != null) {
             memento.putString("elapsedtime", contestTime.getElapsedTimeStr());
-            memento.putString("remainingtime",  contestTime.getRemainingTimeStr());
+            memento.putString("remainingtime", contestTime.getRemainingTimeStr());
+            memento.putString("elapsedTime", contestTime.getElapsedTimeStr());
+            memento.putString("elapsedSecs", String.valueOf(contestTime.getElapsedSecs()));
+            memento.putString("remainingTime", contestTime.getRemainingTimeStr());
+            memento.putString("remainingSecs", String.valueOf(contestTime.getRemainingSecs()));
+            memento.putString("isRunning", String.valueOf(contestTime.isContestRunning()));
+            memento.putString("isStopped", String.valueOf(!contestTime.isContestRunning()));
         } else {
             // we use standard defaults if the time were not set.  JUnits do not set times.
             memento.putString("elapsedtime", "5:00:00");
-            memento.putString("remainingtime",  "0:00:00");
+            memento.putString("remainingtime", "0:00:00");
+            memento.putString("elapsedTime", "5:00:00");
+            memento.putString("elapsedSecs", "18000");
+            memento.putString("remainingTime", "0:00:00");
+            memento.putString("remainingSecs", "0");
+            memento.putString("isRunning", "false");
+            memento.putString("isStopped", "true");
         }
 
         return memento;
