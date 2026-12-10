@@ -59,7 +59,6 @@
 * Add a **general** clarification category to the WTI.
 * Color-code WTI runs on scoreboard.
 * Add configuration parameter to limit source code submission size.
-* **JB HERE - at about line 66 in the sheet for PR1123**
 * Allow setting of thaw time in the CLICS API PATCH for the `ContestService`.
 * Add problem letter PDF links to the WTI scoreboard.
 * Added unlimited stacksize *ulimit* (overriding the default 8MiB stacksize limit) to sandbox scripts.
