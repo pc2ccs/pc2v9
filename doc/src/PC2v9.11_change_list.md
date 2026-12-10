@@ -32,6 +32,7 @@
 * Add ability to throttle the number of submissions a team makes per second
 * Do not send extra submission notification on event feed when run is changed.
 * Use supplied team\_id for submissions by admins via the CLICS API.
+* Add new Python based `pc2submit` command line utility that uses the CLICS API to replace thick client version.
 * Prompt for credentials for `pc2submit` if none found in .netrc
 * Do not send **RUN CONFIRM** notification to proxy client submitters twice
 * Added PC^2 custom `results` CLICS extension endpoint to return results as **tsv**, **csv** or **json**.
@@ -43,59 +44,41 @@
 * Implement CLICS commentary endpoint
 * Add submission throttling to run submissions for CLICS API `pc2submit`'s.
 * Deal with **kotlin** lower case source file names correctly.
-* Update WTI scoreboard to better show problem details.
+* Update WTI scoreboard to show problem details for the team (#submissions/time).
 * On the WTI, the display order of **runs** and **clarifications** are changed to descending order.
 * Allow teams to fetch their own submission source code using the CLICS API.
 * Add point scoring contests (`scoreboard_type=score`)
+* Add missing state information in scoreboard JSON report
+* Add options to not count CE/SV submissions.
+* Change CLICSValidator to produce WF result string (WA) as opposed to the specific reason.
+* Format contest\_time correctly for long contests on CLICS API endpoints.
+* Create a JSON catalog file (`src_catalog.json`) in the **execute** folder giving details about the submission source code.
+* Allow *team range* specification in the `system.pc2.yaml` file for permissions.
+* Format clarification answers so spacing is preserved.
+* Only use judgments specified in the `reject.ini` file.
+* Add a **general** clarification category to the WTI.
+* Color-code WTI runs on scoreboard.
+* Add configuration parameter to limit source code submission size.
 * **JB HERE - at about line 66 in the sheet for PR1123**
-* pass1 wti scoreboard problem details
-* pass2 wti scoreboard details
-* Provide better error messaging on pc2submit command line submit failure
-* Fix missing state information in scoreboard JSON report
-* Add options to not count CE/SV submissions
-* CLICSValidator produces result string returned to user
-* fix WTI package build for correct zip/gz file names
-* fix public scoreboard xsl code
-* format contest\_time correctly for long contests
-* Create a catalog file during execution
-* Implement CIs to make loading contests easier
-* Remember scoreboard type in ContestInformation
-* Remove html2text dependency in pc2submit
-* Playback Throttling control
-* Format clarification answers so spacing is preserved
-* judgment text inconsistent
-* WTI general clar category
-* WTI color-code runs on scoreboard
-* Limit source code submission size
-* Be sure to send to team id in announcement
-* Better heuristics for guessing problem name
-* Do not generate Honors rules for groups
-* handle zero-length WTI submission files
-* create zip for submit + CI's
-* update wti scoreboard problem letter pdf links
-* Added unlimited stacksize ulimit to sandbox scripts
-* Fix wrong argument when setting institution information
-* Handle escapes in institution names
-* f5 in wti fails with remote server
-* final scoreboard wf rankings
-* Source unavailable in some cases for submissions from API and a primary.
-* Get correct name and formal name for contest
-* Preserve autostop contest setting
-* default rankings and configure medals
-* Add pc2v9.ini config settings for throttle strategies
-* Workaround ZipStreamer zero length file bug
-* Handle ignore\_sample if no sample folder in root
-* Improve sandbox scripts for better reporting CPU time accuracy
-* fix scoreboard endpoint to comply with the intent of the Information Access Policy
-* Add SSL support to WTI
-* wti scoreboard groups
-* Deliver run testcases as they happen to clients reading the event feed
-* Validate user-entered freeze duration in ContestInformationPane
-* enforce uncompressed source size for pc2submit zip submissions
-* Fix max\_run\_time
-* Add accounts when doing a GUI Load
-* XSL file selection for HTML scoreboard generation
-* Quick fix for wti scoreboard missing problem columns
-* PR #1301 for I689 rebase on Regional2026-RC1
-* Add missing XSL files
-
+* Allow setting of thaw time in the CLICS API PATCH for the `ContestService`.
+* Add problem letter PDF links to the WTI scoreboard.
+* Added unlimited stacksize *ulimit* (overriding the default 8MiB stacksize limit) to sandbox scripts.
+* Handle escapes in institution names in `institutions.tsv`.
+* Fix final (post-unfrozen) scoreboard WF honors rankings so they display properly.
+* Add configuration parameters for a client's `pc2v9.ini` file to set scoring contest score format.
+* Get correct CLICS name and formal name for contest from `contest.yaml`.
+* Change the default rankings for non-World Finals type events.
+* Change default medal counts to be 1 gold, 2 silver and 3 bronze instead of the World Finals default of 4 of each.
+* For scoring contests, Handle ignore\_sample if no sample folder in root.
+* Improve sandbox scripts for better reporting CPU time accuracy.
+* Fix scoreboard endpoint to comply with the intent of the ICPC Information Access Policy.
+* Add SSL support to the WTI.
+* Add support to select different groups' on the WTI scoreboard.
+* By default, deliver run testcases on the CLICS event feed as they happen (previously they were delivered in a batch after all were run.)
+* Fix max\_run\_time on the CLICS API to (correctly) be the longest execution time of all the test cases.
+* When loading accounts from a file on the administrator *Accounts* tab, add accounts if they don't exist already.
+* Add new administrator tab **Scoreboard XSL** to allow XSL file selection for HTML scoreboard generation.
+* Add an option to the WTI to allow suppressing teams that have zero submissions.
+* Add an option to the WTI to allow only showing the logged in client's team on the scoreboard (for online-judge type events).
+* Add an option to the WTI to completely suppress the scoreboard menu item so no scoreboard can be shown.
+* Various bug fixes.
